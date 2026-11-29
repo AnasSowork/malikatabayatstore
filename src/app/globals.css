@@ -41,6 +41,11 @@
 :root {
   --background: #f7f4ef;
   --foreground: #211c1a;
+  /* Self-hosted @fontsource families (see src/lib/fonts.ts) */
+  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-cairo: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-store-kufi: "Noto Kufi Arabic", "Cairo", sans-serif;
 }
 
 .material-symbols-outlined {

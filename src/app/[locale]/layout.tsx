@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Cormorant_Garamond, Geist_Mono, Inter, Cairo, Noto_Kufi_Arabic } from "next/font/google";
 import { routing } from "@/i18n/routing";
+import { fontClassName } from "@/lib/fonts";
 import "../globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { listCategories } from "@/lib/list-categories";
@@ -16,35 +16,6 @@ import { ConsentBanner } from "@/components/ConsentBanner";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { BasketProvider } from "@/components/BasketProvider";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const display = Cormorant_Garamond({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const cairo = Cairo({
-  variable: "--font-cairo",
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const notoKufiArabic = Noto_Kufi_Arabic({
-  variable: "--font-store-kufi",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 type Props = {
   children: React.ReactNode;
@@ -94,10 +65,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const messages = await getMessages();
   const categories = await listCategories();
-  const fontVars = `${inter.variable} ${display.variable} ${cairo.variable} ${notoKufiArabic.variable} ${geistMono.variable}`;
-
   return (
-    <html lang={locale} dir="ltr" className={`h-full ${fontVars} antialiased`}>
+    <html lang={locale} dir="ltr" className={`h-full ${fontClassName} antialiased`}>
       <head>
         <link
           rel="stylesheet"
