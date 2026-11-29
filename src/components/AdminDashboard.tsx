@@ -21,6 +21,7 @@ import type { ProductForClient } from "@/lib/product-serialize";
 import type { CategoryForClient } from "@/lib/category-serialize";
 import type { HomeSectionContent, HomeSectionForClient, HomeSectionKey } from "@/lib/home-content-types";
 import { formatMad } from "@/lib/format-price";
+import { filterRevenueOrders, sumRevenue } from "@/lib/order-financial";
 import type { AppLocale } from "@/lib/product-i18n";
 
 type PlatformAnalytics = {
@@ -50,6 +51,14 @@ function ordersInDayOffsets(orders: OrderWithProduct[], fromDaysAgo: number, toD
   const keys = new Set<string>();
   for (let i = fromDaysAgo; i >= toDaysAgo; i--) keys.add(dayKey(i));
   return orders.filter((o) => keys.has(o.createdAt.slice(0, 10)));
+}
+
+function revenueOrdersInDayOffsets(
+  orders: OrderWithProduct[],
+  fromDaysAgo: number,
+  toDaysAgo: number,
+) {
+  return filterRevenueOrders(ordersInDayOffsets(orders, fromDaysAgo, toDaysAgo));
 }
 
 function pctDelta(cur: number, prev: number) {
@@ -363,8 +372,9 @@ export function AdminDashboard({ view }: { view: AdminView }) {
     return counts;
   }, [categories, products]);
 
-  const totalRevenue = useMemo(() => orders.reduce((s, o) => s + Number(o.totalPrice), 0), [orders]);
-  const avgOrder = orders.length ? totalRevenue / orders.length : 0;
+  const revenueOrders = useMemo(() => filterRevenueOrders(orders), [orders]);
+  const totalRevenue = useMemo(() => sumRevenue(orders), [orders]);
+  const avgOrder = revenueOrders.length ? totalRevenue / revenueOrders.length : 0;
 
   const chartData = useMemo(() => {
     const rows: {
@@ -383,8 +393,10 @@ export function AdminDashboard({ view }: { view: AdminView }) {
       d.setHours(0, 0, 0, 0);
       d.setDate(d.getDate() - k);
       const key = d.toISOString().slice(0, 10);
-      const dayOrders = orders.filter((o) => o.createdAt.slice(0, 10) === key);
-      const dayRevenue = dayOrders.reduce((s, o) => s + Number(o.totalPrice), 0);
+      const dayOrders = filterRevenueOrders(
+        orders.filter((o) => o.createdAt.slice(0, 10) === key),
+      );
+      const dayRevenue = sumRevenue(dayOrders);
       const dayViews = analytics?.daily.find((row) => row.day === key)?.views ?? 0;
       rows.push({
         label:
@@ -397,7 +409,8 @@ export function AdminDashboard({ view }: { view: AdminView }) {
         conversion: dayViews > 0 ? (dayOrders.length / dayViews) * 100 : 0,
         avgOrder: dayOrders.length > 0 ? dayRevenue / dayOrders.length : 0,
         newProducts: products.filter((p) => p.createdAt.slice(0, 10) === key).length,
-        totalOrders: orders.filter((o) => o.createdAt.slice(0, 10) <= key).length,
+        totalOrders: filterRevenueOrders(orders).filter((o) => o.createdAt.slice(0, 10) <= key)
+          .length,
       });
     }
     return rows;
@@ -423,16 +436,15 @@ export function AdminDashboard({ view }: { view: AdminView }) {
   }, [products, locale]);
 
   const orderDeltaPct = useMemo(() => {
-    const cur = ordersInDayOffsets(orders, chartRange - 1, 0).length;
-    const prev = ordersInDayOffsets(orders, chartRange * 2 - 1, chartRange).length;
+    const cur = revenueOrdersInDayOffsets(orders, chartRange - 1, 0).length;
+    const prev = revenueOrdersInDayOffsets(orders, chartRange * 2 - 1, chartRange).length;
     return pctDelta(cur, prev);
   }, [orders, chartRange]);
 
   const revenueDeltaPct = useMemo(() => {
-    const sum = (list: OrderWithProduct[]) => list.reduce((s, o) => s + Number(o.totalPrice), 0);
     return pctDelta(
-      sum(ordersInDayOffsets(orders, chartRange - 1, 0)),
-      sum(ordersInDayOffsets(orders, chartRange * 2 - 1, chartRange)),
+      sumRevenue(revenueOrdersInDayOffsets(orders, chartRange - 1, 0)),
+      sumRevenue(revenueOrdersInDayOffsets(orders, chartRange * 2 - 1, chartRange)),
     );
   }, [orders, chartRange]);
 

@@ -1960,9 +1960,27 @@ html[dir="rtl"] .product-detail-shell {
 }
 
 .order-shipping-badge-sent {
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.order-shipping-badge-delivered {
   border: 1px solid rgba(16, 185, 129, 0.35);
   background: #ecfdf5;
   color: #047857;
+}
+
+.order-shipping-badge-returned {
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.order-shipping-badge-cancelled {
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  background: #f8fafc;
+  color: #475569;
 }
 
 .order-shipping-badge-ready {

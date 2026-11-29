@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { filterRevenueOrders, sumRevenue } from "@/lib/order-financial";
 import { prisma } from "@/lib/prisma";
 import { daysAgoUtc, utcDayStart } from "@/lib/site-analytics";
 
@@ -37,7 +38,7 @@ export async function GET() {
       }),
       prisma.order.findMany({
         where: { createdAt: { gte: day30 } },
-        select: { createdAt: true, totalPrice: true, productId: true },
+        select: { createdAt: true, totalPrice: true, productId: true, status: true },
         orderBy: { createdAt: "desc" },
       }),
       prisma.siteDailyMetric.findMany({
@@ -62,10 +63,10 @@ export async function GET() {
     const productViews7d = sumViews(metrics7, "product");
     const homeViews7d = sumViews(metrics7, "home");
 
-    const ordersToday = orders30.filter((o) => o.createdAt >= today);
-    const orders7d = orders30.filter((o) => o.createdAt >= day7);
-    const revenueToday = ordersToday.reduce((s, o) => s + Number(o.totalPrice), 0);
-    const revenue7d = orders7d.reduce((s, o) => s + Number(o.totalPrice), 0);
+    const ordersToday = filterRevenueOrders(orders30.filter((o) => o.createdAt >= today));
+    const orders7d = filterRevenueOrders(orders30.filter((o) => o.createdAt >= day7));
+    const revenueToday = sumRevenue(ordersToday);
+    const revenue7d = sumRevenue(orders7d);
 
     const conversion7d =
       views7d > 0 ? (orders7d.length / views7d) * 100 : orders7d.length > 0 ? 100 : 0;
@@ -84,12 +85,14 @@ export async function GET() {
       const d = daysAgoUtc(i);
       const key = d.toISOString().slice(0, 10);
       const dayMetrics = metrics30.filter((m) => m.day.toISOString().slice(0, 10) === key);
-      const dayOrders = orders30.filter((o) => o.createdAt.toISOString().slice(0, 10) === key);
+      const dayOrders = filterRevenueOrders(
+        orders30.filter((o) => o.createdAt.toISOString().slice(0, 10) === key),
+      );
       daily.push({
         day: key,
         views: sumViews(dayMetrics),
         orders: dayOrders.length,
-        revenue: dayOrders.reduce((s, o) => s + Number(o.totalPrice), 0),
+        revenue: sumRevenue(dayOrders),
       });
     }
 

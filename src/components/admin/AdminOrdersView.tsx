@@ -25,6 +25,7 @@ import {
   orderStatusTone,
   type OrderFilterKey,
 } from "@/lib/order-status";
+import { sumRevenue } from "@/lib/order-financial";
 
 function orderTrackingId(order: { shippingTrackingId?: string | null }): string | null {
   return order.shippingTrackingId?.trim() || null;
@@ -129,6 +130,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
   const [riskMessage, setRiskMessage] = useState<string | null>(null);
   const [riskBusy, setRiskBusy] = useState(false);
   const [retryMetaBusy, setRetryMetaBusy] = useState(false);
+  const [syncingOpen, setSyncingOpen] = useState(false);
 
   const editingOrder = useMemo(
     () => orders.find((order) => order.id === editingId) ?? null,
@@ -159,6 +161,34 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
   useEffect(() => {
     void loadShippingMeta();
   }, [loadShippingMeta]);
+
+  const syncOpenShipments = useCallback(async (opts?: { force?: boolean }) => {
+    if (compact || !shippingConfigured) return;
+    const key = "nira_sendit_sync_open_at";
+    if (!opts?.force && typeof sessionStorage !== "undefined") {
+      const last = Number(sessionStorage.getItem(key) || "0");
+      if (Number.isFinite(last) && Date.now() - last < 10 * 60 * 1000) return;
+    }
+    setSyncingOpen(true);
+    try {
+      const res = await fetch("/api/admin/shipping/sync-open", { method: "POST" });
+      if (!res.ok) return;
+      const data = (await res.json().catch(() => null)) as { applied?: number } | null;
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.setItem(key, String(Date.now()));
+      }
+      if ((data?.applied ?? 0) > 0) onChanged?.();
+      else if (opts?.force) onChanged?.();
+    } catch {
+      // ignore — manual sync in order modal still works
+    } finally {
+      setSyncingOpen(false);
+    }
+  }, [compact, shippingConfigured, onChanged]);
+
+  useEffect(() => {
+    void syncOpenShipments();
+  }, [syncOpenShipments]);
 
   const dateRange = useMemo(
     () => getOrderDateRange(dateFilter, dateFrom, dateTo),
@@ -211,10 +241,8 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
       : matched;
   }, [dateScopedOrders, search, locale, compact, statusFilter, dateFilter]);
 
-  const filteredRevenue = useMemo(
-    () => filtered.reduce((sum, order) => sum + Number(order.totalPrice), 0),
-    [filtered],
-  );
+  // CANCELLED / RETURNED (after Sendit sync) are excluded from money totals.
+  const filteredRevenue = useMemo(() => sumRevenue(filtered), [filtered]);
 
   const readyToShipCount = useMemo(
     () => dateScopedOrders.filter((order) => canCreateShipment(order)).length,
@@ -273,21 +301,42 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
   }
 
   function shippingLabel(order: OrderWithProduct) {
-    if (isOrderShipped(order)) {
-      return `${t("orderShippingSent")} · ${t("shippingProviderSendit")}`;
+    if (order.status === "DELIVERED" && isOrderShipped(order)) {
+      return t("orderShippingDelivered");
+    }
+    if (order.status === "RETURNED" && isOrderShipped(order)) {
+      return t("orderShippingReturned");
+    }
+    if (order.status === "CANCELLED" && isOrderShipped(order)) {
+      return t("orderShippingCancelled");
+    }
+    if (order.status === "SHIPPED" || isOrderShipped(order)) {
+      return t("orderShippingInTransit");
     }
     if (isShippingReady(order)) return t("orderShippingReady");
     return t("orderShippingNotReady");
   }
 
   function shippingBadgeClass(order: OrderWithProduct) {
+    if (order.status === "DELIVERED" && isOrderShipped(order)) {
+      return "order-shipping-badge order-shipping-badge-delivered";
+    }
+    if (order.status === "RETURNED" && isOrderShipped(order)) {
+      return "order-shipping-badge order-shipping-badge-returned";
+    }
+    if (order.status === "CANCELLED" && isOrderShipped(order)) {
+      return "order-shipping-badge order-shipping-badge-cancelled";
+    }
     if (isOrderShipped(order)) return "order-shipping-badge order-shipping-badge-sent";
     if (isShippingReady(order)) return "order-shipping-badge order-shipping-badge-ready";
     return "order-shipping-badge order-shipping-badge-missing";
   }
 
   function shippingBadgeIcon(order: OrderWithProduct) {
-    if (isOrderShipped(order)) return "check_circle";
+    if (order.status === "DELIVERED" && isOrderShipped(order)) return "task_alt";
+    if (order.status === "RETURNED" && isOrderShipped(order)) return "undo";
+    if (order.status === "CANCELLED" && isOrderShipped(order)) return "cancel";
+    if (isOrderShipped(order)) return "local_shipping";
     if (isShippingReady(order)) return "local_shipping";
     return "location_off";
   }
@@ -550,15 +599,26 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!compact ? (
-            <button
-              type="button"
-              className="admin-btn-primary"
-              onClick={openCreate}
-              disabled={products.length === 0}
-            >
-              <MaterialIcon name="add" className="!text-lg" />
-              {t("addOrder")}
-            </button>
+            <>
+              <button
+                type="button"
+                className="admin-btn-ghost !flex-none"
+                disabled={!shippingConfigured || syncingOpen}
+                onClick={() => void syncOpenShipments({ force: true })}
+              >
+                <MaterialIcon name="sync" className="!text-lg" />
+                {syncingOpen ? t("orderShippingSyncing") : t("orderShippingSyncOpen")}
+              </button>
+              <button
+                type="button"
+                className="admin-btn-primary"
+                onClick={openCreate}
+                disabled={products.length === 0}
+              >
+                <MaterialIcon name="add" className="!text-lg" />
+                {t("addOrder")}
+              </button>
+            </>
           ) : (
             <div className="admin-search-wrap">
               <MaterialIcon name="search" className="admin-search-icon" />
