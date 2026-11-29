@@ -2345,6 +2345,60 @@ html[dir="rtl"] .product-detail-shell {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 1rem;
   box-shadow: 0 8px 24px -20px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.order-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.order-card-date {
+  margin: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.order-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.order-ship-btn-mobile {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.6875rem;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+}
+
+.order-card-secondary-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.order-card-secondary-actions .admin-btn-ghost,
+.order-card-secondary-actions .admin-btn-danger {
+  width: 100%;
+  min-height: 2.5rem;
+  justify-content: center;
+  padding: 0.55rem 0.4rem;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+/* When Confirm is hidden, keep Edit + Delete on one row */
+.order-card-secondary-actions:not(:has(> :nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .admin-modal-backdrop {

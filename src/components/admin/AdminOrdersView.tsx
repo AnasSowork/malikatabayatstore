@@ -921,16 +921,16 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
                   <div className="mt-3">
                     <AdminLineItems items={order.lineItems} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <p className="text-[10px] uppercase tracking-wider text-on-surface-variant">
+                  <div className="order-card-footer">
+                    <p className="order-card-date">
                       {new Date(order.createdAt).toLocaleString(locale)}
                     </p>
                     {!compact ? (
-                      <div className="flex flex-col items-end gap-2">
+                      <div className="order-card-actions">
                         {readyToShip ? (
                           <button
                             type="button"
-                            className="order-ship-btn order-ship-btn-compact"
+                            className="order-ship-btn order-ship-btn-mobile"
                             disabled={shippingId === order.id}
                             onClick={() => void onQuickShip(order)}
                           >
@@ -938,7 +938,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
                             {shippingId === order.id ? t("orderSending") : t("orderSendNow")}
                           </button>
                         ) : null}
-                        <div className="flex gap-1">
+                        <div className="order-card-secondary-actions">
                           {order.status === "PENDING" ? (
                             <button
                               type="button"
