@@ -401,6 +401,8 @@
     "orderStreetAddress": "عنوان التسليم",
     "orderCreateShipment": "إنشاء شحنة",
     "orderSendNow": "شحن الآن",
+    "orderWhatsApp": "واتساب",
+    "orderWhatsAppAria": "مراسلة {name} على واتساب",
     "orderSending": "جاري الإرسال…",
     "orderSendingHint": "جاري إنشاء الطرد لدى Sendit، يرجى الانتظار.",
     "orderShippingSent": "تم الشحن",

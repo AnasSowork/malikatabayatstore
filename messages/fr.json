@@ -411,6 +411,8 @@
     "orderStreetAddress": "Adresse de livraison",
     "orderCreateShipment": "Créer l'expédition",
     "orderSendNow": "Expédier maintenant",
+    "orderWhatsApp": "WhatsApp",
+    "orderWhatsAppAria": "Contacter {name} sur WhatsApp",
     "orderSending": "Envoi en cours…",
     "orderSendingHint": "Création du colis chez Sendit, veuillez patienter.",
     "orderShippingSent": "Expédiée",

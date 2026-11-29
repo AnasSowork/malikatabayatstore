@@ -2230,8 +2230,14 @@ html[dir="rtl"] .product-detail-shell {
 .orders-table-wrap {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 1rem;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
   background: #fff;
+}
+
+.orders-table-wrap .admin-table {
+  min-width: 1100px;
 }
 
 .orders-table-wrap .admin-table thead th {
@@ -2239,10 +2245,94 @@ html[dir="rtl"] .product-detail-shell {
   font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.orders-table-wrap .admin-table th,
+.orders-table-wrap .admin-table td {
+  padding: 0.7rem 0.65rem;
 }
 
 .orders-table-wrap .admin-table tbody tr:hover {
   background: rgba(0, 0, 0, 0.015);
+}
+
+.order-phone-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.order-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #fff;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.order-whatsapp-btn:hover {
+  background: #1ebe57;
+  transform: translateY(-1px);
+}
+
+.order-whatsapp-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  display: block;
+}
+
+.order-whatsapp-pill {
+  color: #128c7e !important;
+  border-color: rgba(37, 211, 102, 0.35) !important;
+  background: rgba(37, 211, 102, 0.1) !important;
+  text-decoration: none;
+}
+
+.order-actions-cell {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: #fff;
+  box-shadow: -8px 0 12px -10px rgba(0, 0, 0, 0.22);
+}
+
+.order-row-ready-ship .order-actions-cell {
+  background: #f8fbff;
+}
+
+.order-actions-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: max-content;
+}
+
+.orders-table-wrap .order-ship-btn-compact {
+  padding: 0.45rem 0.65rem;
+  gap: 0.35rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1280px) {
+  .orders-table-wrap .order-ship-btn-label {
+    display: none;
+  }
+
+  .orders-table-wrap .order-ship-btn-compact {
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0;
+    border-radius: 9999px;
+  }
 }
 
 @media (max-width: 768px) {
