@@ -241,7 +241,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
       : matched;
   }, [dateScopedOrders, search, locale, compact, statusFilter, dateFilter]);
 
-  // CANCELLED / RETURNED (after Sendit sync) are excluded from money totals.
+  // Only DELIVERED orders count toward money totals.
   const filteredRevenue = useMemo(() => sumRevenue(filtered), [filtered]);
 
   const readyToShipCount = useMemo(

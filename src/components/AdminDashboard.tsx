@@ -393,9 +393,8 @@ export function AdminDashboard({ view }: { view: AdminView }) {
       d.setHours(0, 0, 0, 0);
       d.setDate(d.getDate() - k);
       const key = d.toISOString().slice(0, 10);
-      const dayOrders = filterRevenueOrders(
-        orders.filter((o) => o.createdAt.slice(0, 10) === key),
-      );
+      const dayOrders = orders.filter((o) => o.createdAt.slice(0, 10) === key);
+      const dayRevenueOrders = filterRevenueOrders(dayOrders);
       const dayRevenue = sumRevenue(dayOrders);
       const dayViews = analytics?.daily.find((row) => row.day === key)?.views ?? 0;
       rows.push({
@@ -407,10 +406,9 @@ export function AdminDashboard({ view }: { view: AdminView }) {
         revenue: dayRevenue,
         views: dayViews,
         conversion: dayViews > 0 ? (dayOrders.length / dayViews) * 100 : 0,
-        avgOrder: dayOrders.length > 0 ? dayRevenue / dayOrders.length : 0,
+        avgOrder: dayRevenueOrders.length > 0 ? dayRevenue / dayRevenueOrders.length : 0,
         newProducts: products.filter((p) => p.createdAt.slice(0, 10) === key).length,
-        totalOrders: filterRevenueOrders(orders).filter((o) => o.createdAt.slice(0, 10) <= key)
-          .length,
+        totalOrders: orders.filter((o) => o.createdAt.slice(0, 10) <= key).length,
       });
     }
     return rows;
@@ -436,8 +434,8 @@ export function AdminDashboard({ view }: { view: AdminView }) {
   }, [products, locale]);
 
   const orderDeltaPct = useMemo(() => {
-    const cur = revenueOrdersInDayOffsets(orders, chartRange - 1, 0).length;
-    const prev = revenueOrdersInDayOffsets(orders, chartRange * 2 - 1, chartRange).length;
+    const cur = ordersInDayOffsets(orders, chartRange - 1, 0).length;
+    const prev = ordersInDayOffsets(orders, chartRange * 2 - 1, chartRange).length;
     return pctDelta(cur, prev);
   }, [orders, chartRange]);
 

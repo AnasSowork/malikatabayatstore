@@ -1,17 +1,13 @@
 import type { OrderStatus } from "@prisma/client";
 
-/** Terminal failure statuses that must not inflate COD revenue / AOV. */
-export const NON_REVENUE_ORDER_STATUSES = ["CANCELLED", "RETURNED"] as const;
+/** COD money is recognized only once the parcel is delivered. */
+export const REVENUE_ORDER_STATUSES = ["DELIVERED"] as const;
 
-export type NonRevenueOrderStatus = (typeof NON_REVENUE_ORDER_STATUSES)[number];
+export type RevenueOrderStatus = (typeof REVENUE_ORDER_STATUSES)[number];
 
-export function isNonRevenueOrderStatus(status: OrderStatus | string): boolean {
-  return (NON_REVENUE_ORDER_STATUSES as readonly string[]).includes(status);
-}
-
-/** True when an order still counts toward dashboard / analytics money. */
+/** True when an order counts toward dashboard / analytics money. */
 export function countsTowardRevenue(status: OrderStatus | string): boolean {
-  return !isNonRevenueOrderStatus(status);
+  return (REVENUE_ORDER_STATUSES as readonly string[]).includes(status);
 }
 
 export function sumRevenue<

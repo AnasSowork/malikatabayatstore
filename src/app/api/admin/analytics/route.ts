@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { filterRevenueOrders, sumRevenue } from "@/lib/order-financial";
+import { sumRevenue } from "@/lib/order-financial";
 import { prisma } from "@/lib/prisma";
 import { daysAgoUtc, utcDayStart } from "@/lib/site-analytics";
 
@@ -63,8 +63,8 @@ export async function GET() {
     const productViews7d = sumViews(metrics7, "product");
     const homeViews7d = sumViews(metrics7, "home");
 
-    const ordersToday = filterRevenueOrders(orders30.filter((o) => o.createdAt >= today));
-    const orders7d = filterRevenueOrders(orders30.filter((o) => o.createdAt >= day7));
+    const ordersToday = orders30.filter((o) => o.createdAt >= today);
+    const orders7d = orders30.filter((o) => o.createdAt >= day7);
     const revenueToday = sumRevenue(ordersToday);
     const revenue7d = sumRevenue(orders7d);
 
@@ -85,9 +85,7 @@ export async function GET() {
       const d = daysAgoUtc(i);
       const key = d.toISOString().slice(0, 10);
       const dayMetrics = metrics30.filter((m) => m.day.toISOString().slice(0, 10) === key);
-      const dayOrders = filterRevenueOrders(
-        orders30.filter((o) => o.createdAt.toISOString().slice(0, 10) === key),
-      );
+      const dayOrders = orders30.filter((o) => o.createdAt.toISOString().slice(0, 10) === key);
       daily.push({
         day: key,
         views: sumViews(dayMetrics),
