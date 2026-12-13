@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_TOKEN_COOKIE, signAdminToken } from "@/lib/auth";
+import { ADMIN_TOKEN_COOKIE, signAdminToken, staffRoleFromDb } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -33,13 +33,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    const role = staffRoleFromDb(admin.role);
     const token = await signAdminToken({
       sub: admin.id,
       email: admin.email,
-      role: "admin",
+      role,
     });
 
-    const response = NextResponse.json({ ok: true });
+    const response = NextResponse.json({ ok: true, role });
     response.cookies.set({
       name: ADMIN_TOKEN_COOKIE,
       value: token,

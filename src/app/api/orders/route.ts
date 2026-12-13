@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { getStaffSession, isAdminAuthenticated } from "@/lib/auth";
 import { parseOrderInput } from "@/lib/order-admin";
-import { serializeOrder } from "@/lib/order-serialize";
+import { serializeOrder, serializeOrderForCaller } from "@/lib/order-serialize";
 import { readMetaBrowserId } from "@/lib/meta-browser-cookies-server";
 import { parseMarketingConsentFromBody } from "@/lib/consent";
 import { purchaseEventId } from "@/lib/meta-event-id";
@@ -33,9 +33,37 @@ function readMetaVerbatimString(body: Record<string, unknown>, key: string): str
 
 export async function GET() {
   try {
-    const isAdmin = await isAdminAuthenticated();
-    if (!isAdmin) {
+    const session = await getStaffSession();
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (session.role === "caller") {
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+
+      const orders = await prisma.order.findMany({
+        where: {
+          OR: [
+            { status: "PENDING" },
+            {
+              callOutcome: { in: ["CONFIRMED", "CANCELLED"] },
+              calledAt: { gte: startOfToday },
+            },
+          ],
+        },
+        include: { product: true },
+        orderBy: { createdAt: "asc" },
+      });
+      return NextResponse.json(orders.map(serializeOrderForCaller));
+    }
+
+    if (session.role === "tracker") {
+      const orders = await prisma.order.findMany({
+        include: { product: true },
+        orderBy: { createdAt: "desc" },
+      });
+      return NextResponse.json(orders.map(serializeOrder));
     }
 
     const orders = await prisma.order.findMany({

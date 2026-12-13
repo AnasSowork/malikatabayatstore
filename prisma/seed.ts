@@ -254,10 +254,39 @@ async function main() {
 
   await prisma.adminUser.upsert({
     where: { email: adminEmail.toLowerCase() },
-    update: { passwordHash },
+    update: { passwordHash, role: "ADMIN" },
     create: {
       email: adminEmail.toLowerCase(),
       passwordHash,
+      role: "ADMIN",
+    },
+  });
+
+  const callerEmail = process.env.CALLER_EMAIL || "niramode@niramode.local";
+  const callerPassword = process.env.CALLER_PASSWORD || "caller123";
+  const callerHash = await hash(callerPassword, 12);
+
+  await prisma.adminUser.upsert({
+    where: { email: callerEmail.toLowerCase() },
+    update: { passwordHash: callerHash, role: "CALLER" },
+    create: {
+      email: callerEmail.toLowerCase(),
+      passwordHash: callerHash,
+      role: "CALLER",
+    },
+  });
+
+  const trackerEmail = process.env.TRACKER_EMAIL || "tracking@niramode.local";
+  const trackerPassword = process.env.TRACKER_PASSWORD || "tracking123";
+  const trackerHash = await hash(trackerPassword, 12);
+
+  await prisma.adminUser.upsert({
+    where: { email: trackerEmail.toLowerCase() },
+    update: { passwordHash: trackerHash, role: "TRACKER" },
+    create: {
+      email: trackerEmail.toLowerCase(),
+      passwordHash: trackerHash,
+      role: "TRACKER",
     },
   });
 

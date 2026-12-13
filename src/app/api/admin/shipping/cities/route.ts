@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { isStaffAuthenticated } from "@/lib/auth";
 import { senditShippingProvider } from "@/lib/shipping/providers/sendit";
 import {
   listSenditCityNames,
@@ -9,10 +9,10 @@ import { SenditApiError } from "@/lib/shipping/providers/sendit-client";
 
 export const runtime = "nodejs";
 
-/** Admin-only: Sendit city + district labels for order form autocomplete. */
+/** Staff (admin + caller): Sendit city + district labels for order forms. */
 export async function GET() {
   try {
-    if (!(await isAdminAuthenticated())) {
+    if (!(await isStaffAuthenticated())) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     if (!senditShippingProvider.isConfigured()) {

@@ -51,11 +51,18 @@ model Product {
   @@map("products")
 }
 
+enum AdminRole {
+  ADMIN
+  CALLER
+  TRACKER
+}
+
 model AdminUser {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   passwordHash String
-  createdAt    DateTime @default(now())
+  role         AdminRole @default(ADMIN)
+  createdAt    DateTime  @default(now())
 
   @@map("admin_users")
 }
@@ -82,6 +89,15 @@ enum OrderStatus {
   RETURNED
 }
 
+/// Phone-desk outcome — separate from order status so admin can see
+/// what was confirmed by call vs marked in the admin panel.
+enum CallOutcome {
+  NONE
+  CONFIRMED
+  CANCELLED
+  CALLBACK
+}
+
 model Order {
   id                    String      @id @default(cuid())
   customerName          String
@@ -98,6 +114,10 @@ model Order {
   status                OrderStatus @default(PENDING)
   statusNote            String?     @db.Text
   statusUpdatedAt       DateTime?
+  callOutcome           CallOutcome @default(NONE)
+  calledAt              DateTime?
+  calledByEmail         String?     @db.VarChar(255)
+  callAttempts          Int         @default(0)
   streetAddress         String?     @db.VarChar(500)
   shippingComment       String?     @db.VarChar(500)
   shippingDescription   String?     @db.VarChar(500)
@@ -121,6 +141,7 @@ model Order {
 
   @@index([productId])
   @@index([status])
+  @@index([callOutcome])
   @@index([shippingTrackingId])
   @@index([shippingProvider])
   @@map("orders")

@@ -36,8 +36,9 @@ export function BrandLogo({
       width={width}
       height={height}
       priority={priority}
-      className={`h-auto w-auto max-w-none object-contain ${className}`}
+      className={`max-w-none object-contain ${className}`.trim()}
       style={{ height, width: "auto" }}
+      sizes={`${height}px`}
     />
   );
 }

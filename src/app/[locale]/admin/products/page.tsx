@@ -1,7 +1,5 @@
 import { AdminDashboard } from "@/components/AdminDashboard";
-import { getAdminSession } from "@/lib/auth";
-import { redirect } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { requireStaffPage } from "@/lib/admin-page-auth";
 
 export default async function AdminProductsPage({
   params,
@@ -9,13 +7,6 @@ export default async function AdminProductsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
-    redirect({ href: "/admin/login", locale });
-  }
-  const session = await getAdminSession();
-  if (!session) {
-    redirect({ href: "/admin/login", locale });
-  }
-
+  await requireStaffPage(locale, { roles: ["admin"], redirectCallerToConfirm: true, redirectTrackerToTracking: true });
   return <AdminDashboard view="products" />;
 }

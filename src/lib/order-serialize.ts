@@ -5,7 +5,7 @@ import {
   serializeMetaEventLog,
   type SerializedMetaEventLog,
 } from "@/lib/meta-event-log";
-import type { OrderStatus } from "@prisma/client";
+import type { CallOutcome, OrderStatus } from "@prisma/client";
 
 /** Order row after its catalog product was removed. */
 export function detachedProduct(name: string, id: string): ProductForClient {
@@ -53,6 +53,10 @@ export type SerializedOrder = {
   status: OrderStatus;
   statusNote: string | null;
   statusUpdatedAt: string | null;
+  callOutcome: CallOutcome;
+  calledAt: string | null;
+  calledByEmail: string | null;
+  callAttempts: number;
   streetAddress: string | null;
   shippingComment: string | null;
   shippingDescription: string | null;
@@ -80,6 +84,10 @@ export function serializeOrder(order: {
   status: OrderStatus;
   statusNote: string | null;
   statusUpdatedAt: Date | null;
+  callOutcome?: CallOutcome | null;
+  calledAt?: Date | null;
+  calledByEmail?: string | null;
+  callAttempts?: number | null;
   streetAddress: string | null;
   shippingComment: string | null;
   shippingDescription: string | null;
@@ -105,6 +113,10 @@ export function serializeOrder(order: {
     status: order.status,
     statusNote: order.statusNote,
     statusUpdatedAt: order.statusUpdatedAt?.toISOString() ?? null,
+    callOutcome: order.callOutcome ?? "NONE",
+    calledAt: order.calledAt?.toISOString() ?? null,
+    calledByEmail: order.calledByEmail ?? null,
+    callAttempts: order.callAttempts ?? 0,
     streetAddress: order.streetAddress,
     shippingComment: order.shippingComment,
     shippingDescription: order.shippingDescription,
@@ -118,5 +130,37 @@ export function serializeOrder(order: {
     ...(order.metaEventLogs
       ? { metaEventLogs: order.metaEventLogs.map(serializeMetaEventLog) }
       : {}),
+  };
+}
+
+/** Slim payload for call-desk staff — no ads/meta noise. */
+export function serializeOrderForCaller(
+  order: Parameters<typeof serializeOrder>[0],
+): Omit<SerializedOrder, "metaEventLogs" | "shippingProvider" | "shippingTrackingId" | "shippedAt"> {
+  const full = serializeOrder(order);
+  return {
+    id: full.id,
+    customerName: full.customerName,
+    phone: full.phone,
+    city: full.city,
+    selectedColor: full.selectedColor,
+    quantity: full.quantity,
+    totalPrice: full.totalPrice,
+    lineItems: full.lineItems,
+    productId: full.productId,
+    createdAt: full.createdAt,
+    updatedAt: full.updatedAt,
+    status: full.status,
+    statusNote: full.statusNote,
+    statusUpdatedAt: full.statusUpdatedAt,
+    callOutcome: full.callOutcome,
+    calledAt: full.calledAt,
+    calledByEmail: full.calledByEmail,
+    callAttempts: full.callAttempts,
+    streetAddress: full.streetAddress,
+    shippingComment: full.shippingComment,
+    shippingDescription: full.shippingDescription,
+    shippingNoOpen: full.shippingNoOpen,
+    product: full.product,
   };
 }

@@ -17,24 +17,30 @@ type Props = {
 };
 
 const NAV: {
-  view: AdminView;
+  view: AdminView | "confirm" | "tracking";
   href:
     | "/admin"
     | "/admin/orders"
     | "/admin/products"
     | "/admin/categories"
-    | "/admin/home";
+    | "/admin/home"
+    | "/admin/confirm"
+    | "/admin/tracking";
   icon: string;
   labelKey:
     | "navDashboard"
     | "navOrders"
     | "navProducts"
     | "navCategories"
-    | "navHome";
+    | "navHome"
+    | "navCallDesk"
+    | "navTracking";
   badge?: boolean;
 }[] = [
   { view: "overview", href: "/admin", icon: "dashboard", labelKey: "navDashboard" },
   { view: "orders", href: "/admin/orders", icon: "receipt_long", labelKey: "navOrders", badge: true },
+  { view: "confirm", href: "/admin/confirm", icon: "phone_in_talk", labelKey: "navCallDesk" },
+  { view: "tracking", href: "/admin/tracking", icon: "travel_explore", labelKey: "navTracking" },
   { view: "products", href: "/admin/products", icon: "inventory_2", labelKey: "navProducts" },
   { view: "categories", href: "/admin/categories", icon: "category", labelKey: "navCategories" },
   { view: "home", href: "/admin/home", icon: "home", labelKey: "navHome" },

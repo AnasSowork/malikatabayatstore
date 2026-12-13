@@ -109,7 +109,16 @@ function resolveDatabaseUrl() {
     database &&
     username
   ) {
-    const built = `mysql://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${host}:${port}/${encodeURIComponent(database)}`;
+    // From Hostinger's Node build/runtime, MySQL is local — panel hostnames
+    // (srv….hstgr.io) are for remote clients only and often fail during migrate.
+    const localHost =
+      /\.hstgr\.io$/i.test(host) || host === "localhost" ? "127.0.0.1" : host;
+    if (localHost !== host) {
+      console.log(
+        `[deploy-db] Rewrote DB_HOST ${host} → ${localHost} for in-server MySQL.`,
+      );
+    }
+    const built = `mysql://${encodeURIComponent(username)}:${encodeURIComponent(password)}@${localHost}:${port}/${encodeURIComponent(database)}`;
     process.env.DATABASE_URL = built;
     console.log("[deploy-db] Built DATABASE_URL from DB_* environment variables.");
     return built;

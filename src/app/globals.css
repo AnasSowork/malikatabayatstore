@@ -2115,6 +2115,12 @@ html[dir="rtl"] .product-detail-shell {
   gap: 0.75rem;
 }
 
+@media (min-width: 1100px) {
+  .orders-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .orders-kpi-card {
   display: flex;
   flex-direction: column;
@@ -2143,6 +2149,14 @@ html[dir="rtl"] .product-detail-shell {
 
 .orders-kpi-card-accent strong {
   color: #1d4ed8;
+}
+
+.orders-kpi-card-call strong {
+  color: #047857;
+}
+
+.orders-kpi-card-pending-call strong {
+  color: #b45309;
 }
 
 .orders-filter-panel {
@@ -4639,7 +4653,34 @@ html[dir="rtl"] .product-detail-shell {
   bottom: calc(1rem + env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
+  gap: 0.55rem;
+  max-width: calc(100vw - 2rem);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.whatsapp-fab-hint {
+  display: block;
+  max-width: 9.5rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.85rem;
+  background: #fff;
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.whatsapp-fab-icon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 9999px;
@@ -4652,7 +4693,7 @@ html[dir="rtl"] .product-detail-shell {
     background-color 0.2s ease;
 }
 
-.whatsapp-fab svg {
+.whatsapp-fab-icon svg {
   width: 1.65rem;
   height: 1.65rem;
 }
@@ -4660,16 +4701,20 @@ html[dir="rtl"] .product-detail-shell {
 .whatsapp-fab:focus-visible {
   outline: 2px solid #075e54;
   outline-offset: 3px;
+  border-radius: 9999px;
 }
 
-.whatsapp-fab:active {
+.whatsapp-fab:active .whatsapp-fab-icon {
   transform: scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .whatsapp-fab:hover {
-    background: #1ebe57;
     transform: translateY(-2px);
+  }
+
+  .whatsapp-fab:hover .whatsapp-fab-icon {
+    background: #1ebe57;
     box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.5);
   }
 }
@@ -4678,11 +4723,20 @@ html[dir="rtl"] .product-detail-shell {
   .whatsapp-fab {
     right: max(1.5rem, env(safe-area-inset-right));
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+
+  .whatsapp-fab-hint {
+    max-width: 11rem;
+    font-size: 0.78rem;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .whatsapp-fab-icon {
     width: 3.5rem;
     height: 3.5rem;
   }
 
-  .whatsapp-fab svg {
+  .whatsapp-fab-icon svg {
     width: 1.75rem;
     height: 1.75rem;
   }
@@ -4697,13 +4751,14 @@ html[dir="rtl"] .product-detail-shell {
 
 /* Cookie banner is full-width. Sit above a typical banner; z-index stays below it. */
 body:has([data-consent-banner]) .whatsapp-fab {
-  bottom: calc(12rem + 1rem + env(safe-area-inset-bottom));
+  bottom: calc(7.5rem + 1rem + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-fab,
   .whatsapp-fab:hover,
-  .whatsapp-fab:active {
+  .whatsapp-fab-icon,
+  .whatsapp-fab:active .whatsapp-fab-icon {
     transition: none;
     transform: none;
   }
@@ -5398,4 +5453,1487 @@ button.product-mobile-order-cta:disabled {
   .basket-line-price {
     grid-column: 2;
   }
+}
+
+/* Call desk workspace */
+.calldesk-shell {
+  min-height: 100vh;
+  display: flex;
+  background:
+    radial-gradient(900px 420px at 85% -5%, rgba(15, 118, 110, 0.08), transparent 55%),
+    linear-gradient(180deg, #f4f1eb 0%, #ebe6dc 100%);
+  color: #1c1917;
+}
+
+.calldesk-sidebar {
+  display: none;
+  width: 17.5rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  background: #171411;
+  color: #f7f3ea;
+  border-right: 1px solid rgba(247, 243, 234, 0.08);
+}
+
+@media (min-width: 1024px) {
+  .calldesk-sidebar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+.calldesk-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.35rem 0.75rem;
+  border-bottom: 1px solid rgba(247, 243, 234, 0.1);
+}
+
+.calldesk-sidebar-title {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.calldesk-sidebar .calldesk-eyebrow {
+  color: rgba(247, 243, 234, 0.55);
+}
+
+.calldesk-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.calldesk-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0.85rem;
+  background: transparent;
+  color: rgba(247, 243, 234, 0.72);
+  padding: 0.7rem 0.8rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.calldesk-nav-btn:hover {
+  background: rgba(247, 243, 234, 0.08);
+  color: #f7f3ea;
+}
+
+.calldesk-nav-btn-active {
+  background: rgba(37, 211, 102, 0.16);
+  color: #fff;
+}
+
+.calldesk-nav-badge {
+  display: inline-flex;
+  min-width: 1.35rem;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  background: rgba(247, 243, 234, 0.14);
+}
+
+.calldesk-nav-btn-active .calldesk-nav-badge {
+  background: rgba(37, 211, 102, 0.28);
+}
+
+.calldesk-sidebar-section {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border-radius: 1rem;
+  background: rgba(247, 243, 234, 0.05);
+  border: 1px solid rgba(247, 243, 234, 0.08);
+}
+
+.calldesk-sidebar-label {
+  margin: 0 0 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 234, 0.45);
+}
+
+.calldesk-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: rgba(247, 243, 234, 0.8);
+  cursor: pointer;
+}
+
+.calldesk-option input {
+  margin-top: 0.15rem;
+  accent-color: #25d366;
+}
+
+.calldesk-sidebar-footer {
+  margin-top: auto;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.calldesk-agent-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: rgba(247, 243, 234, 0.06);
+}
+
+.calldesk-agent-role {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 234, 0.45);
+}
+
+.calldesk-agent-email {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calldesk-sidebar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: rgba(247, 243, 234, 0.08);
+  color: #f7f3ea;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calldesk-sidebar-action:disabled {
+  opacity: 0.55;
+}
+
+.calldesk-sidebar-action-muted {
+  color: rgba(247, 243, 234, 0.65);
+}
+
+.calldesk-workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 1rem 5.5rem;
+}
+
+@media (min-width: 1024px) {
+  .calldesk-workspace {
+    padding: 1.35rem 1.5rem 2rem;
+  }
+}
+
+.calldesk-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.calldesk-topbar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.calldesk-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.calldesk-title {
+  margin-top: 0.15rem;
+  font-family: var(--font-headline, Georgia, serif);
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.calldesk-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #fff;
+  color: #1c1917;
+}
+
+.calldesk-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  max-width: 920px;
+}
+
+@media (min-width: 640px) {
+  .calldesk-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .calldesk-stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.calldesk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 10px 24px -22px rgba(28, 25, 23, 0.4);
+}
+
+.calldesk-stat span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.calldesk-stat strong {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.calldesk-stat-amber strong { color: #b45309; }
+.calldesk-stat-sky strong { color: #0369a1; }
+.calldesk-stat-green strong { color: #047857; }
+.calldesk-stat-red strong { color: #b91c1c; }
+.calldesk-stat-rate strong { color: #0f766e; }
+.calldesk-stat-me strong { color: #0f766e; }
+
+.calldesk-stat em {
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  max-width: 920px;
+  margin-top: 0.9rem;
+}
+
+.calldesk-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 12rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  color: #78716c;
+}
+
+.calldesk-search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.9rem;
+  color: #1c1917;
+}
+
+.calldesk-queue-count {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-main {
+  max-width: 920px;
+  margin-top: 1rem;
+}
+
+.calldesk-error {
+  margin-bottom: 0.75rem;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.calldesk-empty,
+.calldesk-empty-state {
+  text-align: center;
+  color: #78716c;
+  padding: 3rem 1rem;
+}
+
+.calldesk-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.calldesk-focus-wrap {
+  margin-bottom: 1rem;
+}
+
+.calldesk-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.calldesk-card {
+  border-radius: 1.15rem;
+  background: #fff;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 12px 30px -24px rgba(28, 25, 23, 0.5);
+  padding: 1.05rem;
+}
+
+.calldesk-card-focus {
+  border-color: rgba(15, 118, 110, 0.22);
+  box-shadow: 0 18px 44px -26px rgba(28, 25, 23, 0.55);
+  background: linear-gradient(180deg, #ffffff 0%, #f8faf9 100%);
+}
+
+.calldesk-card-active {
+  outline: 2px solid rgba(37, 211, 102, 0.35);
+}
+
+.calldesk-card-done {
+  opacity: 0.9;
+}
+
+.calldesk-card-urgent {
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+.calldesk-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.calldesk-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a8a29e;
+}
+
+.calldesk-urgent-tag {
+  color: #b45309;
+}
+
+.calldesk-customer {
+  margin-top: 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.calldesk-phone-line {
+  margin-top: 0.15rem;
+  font-size: 0.98rem;
+  color: #44403c;
+  font-variant-numeric: tabular-nums;
+}
+
+.calldesk-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #25d366;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.7rem 1rem;
+  text-decoration: none;
+  box-shadow: 0 10px 20px -12px rgba(37, 211, 102, 0.8);
+}
+
+.calldesk-card-body {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #44403c;
+}
+
+.calldesk-card-body p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.calldesk-total {
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.calldesk-cod {
+  margin-left: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.calldesk-agent-line {
+  color: #78716c !important;
+  font-size: 0.8rem !important;
+}
+
+.calldesk-script {
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.9rem;
+  background: #f4f7f6;
+  border: 1px solid rgba(15, 118, 110, 0.1);
+}
+
+.calldesk-script-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.calldesk-script ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  color: #44403c;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.calldesk-note {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-note textarea {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+  color: #1c1917;
+  resize: vertical;
+  min-height: 2.75rem;
+}
+
+.calldesk-actions {
+  margin-top: 0.95rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+
+@media (min-width: 480px) {
+  .calldesk-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.calldesk-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.8rem;
+  border: 1px solid transparent;
+  padding: 0.7rem 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.calldesk-action:disabled {
+  opacity: 0.55;
+}
+
+.calldesk-action-confirm {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.calldesk-action-callback {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.calldesk-action-cancel {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.calldesk-secondary {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.calldesk-link {
+  border: 0;
+  background: transparent;
+  color: #57534e;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.calldesk-edit {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-radius: 0.85rem;
+  background: #fafaf9;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.calldesk-edit label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-edit input {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9rem;
+  color: #1c1917;
+}
+
+.calldesk-edit-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: #a8a29e;
+  font-weight: 500;
+}
+
+.calldesk-guide {
+  display: grid;
+  gap: 1rem;
+  max-width: 640px;
+}
+
+.calldesk-guide-card {
+  border-radius: 1.2rem;
+  background: #fff;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  padding: 1.25rem;
+  box-shadow: 0 12px 30px -24px rgba(28, 25, 23, 0.45);
+}
+
+.calldesk-guide-card h2 {
+  margin: 0.55rem 0 0.35rem;
+  font-size: 1.35rem;
+  font-family: var(--font-headline, Georgia, serif);
+}
+
+.calldesk-guide-card p {
+  margin: 0;
+  color: #57534e;
+  line-height: 1.5;
+}
+
+.calldesk-guide-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.calldesk-guide-steps li {
+  display: grid;
+  gap: 0.2rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  padding: 0.9rem 1rem;
+}
+
+.calldesk-guide-steps strong {
+  font-size: 0.92rem;
+}
+
+.calldesk-guide-steps span {
+  color: #57534e;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.calldesk-guide-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  border: 0;
+  border-radius: 9999px;
+  background: #171411;
+  color: #f7f3ea;
+  padding: 0.8rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calldesk-mobile-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.15rem;
+  padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(28, 25, 23, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.calldesk-mobile-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: 0;
+  background: transparent;
+  color: #78716c;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.35rem 0.2rem;
+}
+
+.calldesk-mobile-tab-active {
+  color: #171411;
+}
+
+.calldesk-mobile-badge {
+  position: absolute;
+  top: 0;
+  right: calc(50% - 1.35rem);
+  min-width: 1rem;
+  border-radius: 9999px;
+  background: #171411;
+  color: #fff;
+  font-size: 0.6rem;
+  padding: 0.05rem 0.28rem;
+  line-height: 1.2;
+}
+
+.calldesk-warn-line {
+  color: #b45309 !important;
+  font-size: 0.82rem !important;
+  font-weight: 600;
+}
+
+.calldesk-card-alert {
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.calldesk-card-alert.is-ok {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.calldesk-city-field {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-city-field input {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9rem;
+  color: #1c1917;
+  font-weight: 500;
+}
+
+.calldesk-city-field.is-matched input {
+  border-color: #86efac;
+}
+
+.calldesk-field-hint {
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: normal;
+  color: #a8a29e;
+}
+
+.calldesk-field-hint.is-ok {
+  color: #047857;
+}
+
+.calldesk-field-hint.is-warn {
+  color: #b45309;
+}
+
+.calldesk-city-suggestions {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.2rem);
+  max-height: 14rem;
+  overflow: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #fff;
+  box-shadow: 0 16px 36px -20px rgba(28, 25, 23, 0.45);
+}
+
+.calldesk-city-suggestions button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.06);
+  background: transparent;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calldesk-city-suggestions button:last-child {
+  border-bottom: 0;
+}
+
+.calldesk-city-suggestions button:hover,
+.calldesk-city-suggestions button:focus-visible {
+  background: #f5f5f4;
+}
+
+.calldesk-city-suggestions strong {
+  font-size: 0.86rem;
+  color: #1c1917;
+}
+
+.calldesk-city-suggestions span {
+  font-size: 0.72rem;
+  color: #78716c;
+  font-weight: 500;
+}
+
+.calldesk-edit textarea {
+  border-radius: 0.65rem;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9rem;
+  color: #1c1917;
+  resize: vertical;
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+
+.calldesk-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.calldesk-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #171411;
+  color: #f7f3ea;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calldesk-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.calldesk-discard-btn {
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #57534e;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calldesk-discard-btn:disabled {
+  opacity: 0.45;
+}
+
+.calldesk-city-select {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.calldesk-city-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.calldesk-city-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #fff;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calldesk-city-select.is-open .calldesk-city-trigger,
+.calldesk-city-trigger:focus-visible {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  outline: none;
+}
+
+.calldesk-city-select.is-matched .calldesk-city-trigger {
+  border-color: #86efac;
+}
+
+.calldesk-city-trigger:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.calldesk-city-trigger-icon {
+  color: #78716c;
+  flex-shrink: 0;
+}
+
+.calldesk-city-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1c1917;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calldesk-city-placeholder {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #a8a29e;
+}
+
+.calldesk-city-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  color: #78716c;
+  flex-shrink: 0;
+}
+
+.calldesk-city-clear:hover {
+  background: #f5f5f4;
+  color: #1c1917;
+}
+
+.calldesk-city-popover {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: calc(100% - 0.15rem);
+  border-radius: 0.9rem;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #fff;
+  box-shadow: 0 18px 40px -22px rgba(28, 25, 23, 0.5);
+  overflow: hidden;
+}
+
+.calldesk-city-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  color: #78716c;
+  background: #fafaf9;
+}
+
+.calldesk-city-search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.9rem;
+  color: #1c1917;
+  font-weight: 500;
+}
+
+.calldesk-city-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 15rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.4rem;
+}
+
+.calldesk-city-list .calldesk-city-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1c1917;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.calldesk-city-list .calldesk-city-option > span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calldesk-city-list .calldesk-city-option.is-active,
+.calldesk-city-list .calldesk-city-option:hover {
+  background: #f5f5f4;
+}
+
+.calldesk-city-list .calldesk-city-option.is-selected {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.calldesk-city-empty {
+  margin: 0;
+  padding: 1rem 0.75rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #78716c;
+}
+
+.calldesk-edit .calldesk-city-search input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* Tracking desk (read-only) */
+.trackingdesk {
+  min-height: 100vh;
+  display: flex;
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(30, 64, 175, 0.07), transparent 55%),
+    linear-gradient(180deg, #f3f5f8 0%, #e8ecf1 100%);
+  color: #15181d;
+}
+
+.trackingdesk-sidebar {
+  display: none;
+  width: 17rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem 1rem;
+  background: #12151a;
+  color: #eef2f7;
+  border-right: 1px solid rgba(238, 242, 247, 0.08);
+}
+
+@media (min-width: 1024px) {
+  .trackingdesk-sidebar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+.trackingdesk-logo {
+  display: inline-flex;
+  margin-bottom: 0.35rem;
+}
+
+.trackingdesk-eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.trackingdesk-sidebar-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.trackingdesk-readonly {
+  margin: 0;
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(96, 165, 250, 0.18);
+  color: #bfdbfe;
+}
+
+.trackingdesk-stats {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.trackingdesk-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.8rem;
+}
+
+.trackingdesk-stat strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trackingdesk-sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.trackingdesk-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trackingdesk-ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trackingdesk-ghost-btn-muted {
+  opacity: 0.8;
+}
+
+.trackingdesk-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 1rem 2rem;
+}
+
+@media (min-width: 1024px) {
+  .trackingdesk-main {
+    padding: 1.5rem 1.75rem 2.5rem;
+  }
+}
+
+.trackingdesk-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.trackingdesk-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.trackingdesk-subtitle {
+  margin: 0.25rem 0 0;
+  color: #5b6472;
+  font-size: 0.92rem;
+}
+
+.trackingdesk-header-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.trackingdesk-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(21, 24, 29, 0.1);
+  background: #fff;
+  cursor: pointer;
+}
+
+.trackingdesk-kpis {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 1100px) {
+  .trackingdesk-kpis.orders-kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.trackingdesk-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.trackingdesk-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem;
+  background: #fff;
+  border: 1px solid rgba(21, 24, 29, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.trackingdesk-search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.95rem;
+}
+
+.trackingdesk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.trackingdesk-chip {
+  border: 1px solid rgba(21, 24, 29, 0.1);
+  background: #fff;
+  color: #3b4450;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trackingdesk-chip.is-active {
+  background: #15181d;
+  color: #fff;
+  border-color: #15181d;
+}
+
+.trackingdesk-chip-call.is-active {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+}
+
+.trackingdesk-error {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.trackingdesk-empty {
+  margin: 2rem 0;
+  text-align: center;
+  color: #5b6472;
+}
+
+.trackingdesk-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1100px) {
+  .trackingdesk-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
+    align-items: start;
+  }
+}
+
+.trackingdesk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: min(72vh, 52rem);
+  overflow: auto;
+}
+
+.trackingdesk-card {
+  width: 100%;
+  text-align: start;
+  border: 1px solid rgba(21, 24, 29, 0.08);
+  background: #fff;
+  border-radius: 0.9rem;
+  padding: 0.85rem 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.trackingdesk-card:hover {
+  border-color: rgba(30, 64, 175, 0.28);
+}
+
+.trackingdesk-card.is-active {
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 1px #1e3a5f;
+}
+
+.trackingdesk-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.trackingdesk-card-meta,
+.trackingdesk-card-product {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: #5b6472;
+}
+
+.trackingdesk-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.trackingdesk-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.trackingdesk-tracking-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+.trackingdesk-detail {
+  border: 1px solid rgba(21, 24, 29, 0.08);
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.1rem 1.15rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  position: sticky;
+  top: 1rem;
+}
+
+.trackingdesk-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.trackingdesk-detail-head h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.trackingdesk-detail-head p {
+  margin: 0.25rem 0 0;
+  color: #5b6472;
+  font-size: 0.85rem;
+}
+
+.trackingdesk-dl {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.trackingdesk-dl > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.trackingdesk-dl dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a8494;
+}
+
+.trackingdesk-dl dd {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.trackingdesk-dl a {
+  color: #1e3a5f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trackingdesk-wa {
+  margin-inline-start: 0.65rem;
+  font-size: 0.82rem;
+}
+
+.trackingdesk-hint {
+  margin: 1.1rem 0 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.7rem;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.82rem;
+  line-height: 1.4;
 }

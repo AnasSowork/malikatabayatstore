@@ -25,7 +25,14 @@ import {
   orderStatusTone,
   type OrderFilterKey,
 } from "@/lib/order-status";
+import {
+  CALL_FILTER_KEYS,
+  callOutcomeTone,
+  matchesCallFilter,
+  type CallFilterKey,
+} from "@/lib/call-outcome";
 import { sumRevenue } from "@/lib/order-financial";
+import type { CallOutcome } from "@prisma/client";
 
 function orderTrackingId(order: { shippingTrackingId?: string | null }): string | null {
   return order.shippingTrackingId?.trim() || null;
@@ -106,6 +113,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
   const locale = useLocale() as AppLocale;
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderFilterKey>("ALL");
+  const [callFilter, setCallFilter] = useState<CallFilterKey>("ALL");
   const [dateFilter, setDateFilter] = useState<OrderDateFilterKey>("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -219,6 +227,22 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
     return counts;
   }, [dateScopedOrders]);
 
+  const callFilterCounts = useMemo(() => {
+    const counts: Record<CallFilterKey, number> = {
+      ALL: dateScopedOrders.length,
+      NOT_CALLED: 0,
+      CALL_CONFIRMED: 0,
+      CALL_CALLBACK: 0,
+      CALL_CANCELLED: 0,
+    };
+    for (const order of dateScopedOrders) {
+      for (const key of CALL_FILTER_KEYS) {
+        if (key !== "ALL" && matchesCallFilter(order, key)) counts[key] += 1;
+      }
+    }
+    return counts;
+  }, [dateScopedOrders]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const sorted = [...dateScopedOrders].sort(
@@ -226,6 +250,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
     );
     const matched = sorted.filter((order) => {
       if (!matchesOrderFilter(order, statusFilter)) return false;
+      if (!matchesCallFilter(order, callFilter)) return false;
       if (!q) return true;
       const { name } = getLocalizedProductFields(order.product, locale);
       return (
@@ -236,10 +261,10 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
         (orderTrackingId(order) ?? "").toLowerCase().includes(q)
       );
     });
-    return compact && !q && statusFilter === "ALL" && dateFilter === "ALL"
+    return compact && !q && statusFilter === "ALL" && callFilter === "ALL" && dateFilter === "ALL"
       ? matched.slice(0, 8)
       : matched;
-  }, [dateScopedOrders, search, locale, compact, statusFilter, dateFilter]);
+  }, [dateScopedOrders, search, locale, compact, statusFilter, callFilter, dateFilter]);
 
   // Only DELIVERED orders count toward money totals.
   const filteredRevenue = useMemo(() => sumRevenue(filtered), [filtered]);
@@ -249,8 +274,27 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
     [dateScopedOrders],
   );
 
+  const callConfirmedCount = useMemo(
+    () => dateScopedOrders.filter((order) => (order.callOutcome ?? "NONE") === "CONFIRMED").length,
+    [dateScopedOrders],
+  );
+
+  const notCalledCount = useMemo(
+    () =>
+      dateScopedOrders.filter(
+        (order) => order.status === "PENDING" && (order.callOutcome ?? "NONE") === "NONE",
+      ).length,
+    [dateScopedOrders],
+  );
+
+  const statusConfirmedCount = useMemo(
+    () => dateScopedOrders.filter((order) => order.status === "CONFIRMED").length,
+    [dateScopedOrders],
+  );
+
   const hasActiveFilters =
     statusFilter !== "ALL" ||
+    callFilter !== "ALL" ||
     Boolean(search.trim()) ||
     hasActiveOrderDateFilter(dateFilter, dateFrom, dateTo);
 
@@ -265,6 +309,20 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
     return t(key);
   }
 
+  function callLabel(outcome: CallOutcome | null | undefined) {
+    switch (outcome) {
+      case "CONFIRMED":
+        return t("callOutcomeConfirmed");
+      case "CALLBACK":
+        return t("callOutcomeCallback");
+      case "CANCELLED":
+        return t("callOutcomeCancelled");
+      case "NONE":
+      default:
+        return t("callOutcomeNone");
+    }
+  }
+
   function filterLabel(filter: OrderFilterKey) {
     const map: Record<OrderFilterKey, string> = {
       ALL: t("orderFilterAll"),
@@ -275,6 +333,17 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
       DELIVERED: t("orderFilterDelivered"),
       CANCELLED: t("orderFilterCancelled"),
       RETURNED: t("orderFilterReturned"),
+    };
+    return map[filter];
+  }
+
+  function callFilterLabel(filter: CallFilterKey) {
+    const map: Record<CallFilterKey, string> = {
+      ALL: t("callFilterAll"),
+      NOT_CALLED: t("callFilterNotCalled"),
+      CALL_CONFIRMED: t("callFilterConfirmed"),
+      CALL_CALLBACK: t("callFilterCallback"),
+      CALL_CANCELLED: t("callFilterCancelled"),
     };
     return map[filter];
   }
@@ -295,6 +364,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
   function clearFilters() {
     setSearch("");
     setStatusFilter("ALL");
+    setCallFilter("ALL");
     setDateFilter("ALL");
     setDateFrom("");
     setDateTo("");
@@ -655,6 +725,18 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
               <strong>{readyToShipCount}</strong>
               <span>{t("orderReadyToShipCount")}</span>
             </div>
+            <div className="orders-kpi-card orders-kpi-card-call">
+              <strong>{callConfirmedCount}</strong>
+              <span>{t("kpiCallConfirmed")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-pending-call">
+              <strong>{notCalledCount}</strong>
+              <span>{t("kpiNotCalled")}</span>
+            </div>
+            <div className="orders-kpi-card">
+              <strong>{statusConfirmedCount}</strong>
+              <span>{t("kpiStatusConfirmed")}</span>
+            </div>
           </div>
 
           <div className="orders-filter-panel">
@@ -729,6 +811,33 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
               </div>
             </div>
 
+            <div>
+              <p className="orders-filter-section-label">
+                <MaterialIcon name="phone_in_talk" className="!text-sm" />
+                {t("callFilterLabel")}
+              </p>
+              <div className="delivery-filter-row orders-status-filters">
+                {CALL_FILTER_KEYS.map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    className={callFilter === filter ? "delivery-filter-active" : ""}
+                    onClick={() => setCallFilter(filter)}
+                  >
+                    {callFilterLabel(filter)}
+                    {callFilterCounts[filter] > 0 ? <span>{callFilterCounts[filter]}</span> : null}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-on-surface-variant">
+                {t("callFilterHint", {
+                  awaiting: callFilterCounts.NOT_CALLED,
+                  confirmed: callFilterCounts.CALL_CONFIRMED,
+                  callback: callFilterCounts.CALL_CALLBACK,
+                })}
+              </p>
+            </div>
+
             <div className="orders-filter-actions">
               <p className="orders-filter-summary">
                 {t("orderFilteredSummary", {
@@ -761,6 +870,7 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
                 <tr>
                   {!compact ? <th>{t("customer")}</th> : <th>{t("orderId")}</th>}
                   {!compact ? <th>{t("orderStatusLabel")}</th> : null}
+                  {!compact ? <th>{t("callColumn")}</th> : null}
                   {!compact ? <th>{t("orderShippingColumn")}</th> : null}
                   <th>{t("product")}</th>
                   {!compact ? <th>{t("phone")}</th> : null}
@@ -796,6 +906,22 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
                           >
                             {statusLabel(order.status)}
                           </span>
+                        </td>
+                      ) : null}
+                      {!compact ? (
+                        <td>
+                          <div className="flex flex-col gap-1">
+                            <span
+                              className={`inline-flex w-fit rounded-full px-2 py-1 text-xs font-semibold ${callOutcomeTone(order.callOutcome)}`}
+                            >
+                              {callLabel(order.callOutcome)}
+                            </span>
+                            {order.calledByEmail ? (
+                              <span className="text-[11px] text-on-surface-variant truncate max-w-[140px]" title={order.calledByEmail}>
+                                {order.calledByEmail}
+                              </span>
+                            ) : null}
+                          </div>
                         </td>
                       ) : null}
                       {!compact ? (
@@ -933,6 +1059,11 @@ export function AdminOrdersView({ orders, products, compact, onChanged }: Props)
                             className={`inline-flex rounded-full px-2 py-1 text-[10px] font-semibold ${orderStatusTone(order.status)}`}
                           >
                             {statusLabel(order.status)}
+                          </span>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-[10px] font-semibold ${callOutcomeTone(order.callOutcome)}`}
+                          >
+                            {callLabel(order.callOutcome)}
                           </span>
                           <span className={shippingBadgeClass(order)}>
                             <MaterialIcon name={shippingBadgeIcon(order)} className="!text-sm" />

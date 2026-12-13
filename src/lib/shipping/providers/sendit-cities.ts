@@ -218,8 +218,84 @@ export async function classifySenditCityMatch(cityName: string): Promise<CityRes
   return { kind: "NOT_FOUND" };
 }
 
+/**
+ * Resolve a city against the full Sendit district catalog (same source as the
+ * staff city picker). Live search can miss labels that appear in the catalog.
+ */
+export async function matchSenditCityFromCatalog(
+  cityName: string,
+): Promise<CityResolveResult> {
+  const city = cityName.trim();
+  if (city.length < 2) return { kind: "NOT_FOUND" };
+
+  const live = await classifySenditCityMatch(city);
+  if (live.kind === "EXACT_MATCH" || live.kind === "SAFE_NORMALIZED_MATCH") {
+    return live;
+  }
+
+  const districts = await listSenditDistricts();
+  const active = districts.filter((d) => d.active !== 0);
+  const pool = active.length > 0 ? active : districts;
+  const want = normalizeCityKey(city);
+
+  const exact = pool.filter(
+    (d) =>
+      d.ville.trim() === city ||
+      d.name.trim() === city ||
+      (d.arabic_name ? d.arabic_name.trim() === city : false),
+  );
+  if (exact.length === 1) return { kind: "EXACT_MATCH", district: exact[0]! };
+  if (exact.length > 1) {
+    const byName = exact.filter((d) => d.name.trim() === city);
+    if (byName.length === 1) return { kind: "EXACT_MATCH", district: byName[0]! };
+    if (byName.length > 1 && sameVilleGroup(byName)) {
+      return { kind: "EXACT_MATCH", district: pickPreferredDistrict(byName) };
+    }
+    const ville = sameVilleGroup(exact);
+    if (ville) return { kind: "EXACT_MATCH", district: pickPreferredDistrict(exact) };
+    return { kind: "AMBIGUOUS", candidates: exact };
+  }
+
+  const normalized = pool.filter(
+    (d) =>
+      normalizeCityKey(d.ville) === want ||
+      normalizeCityKey(d.name) === want ||
+      (d.arabic_name ? normalizeCityKey(d.arabic_name) === want : false),
+  );
+  const unique = new Map<number, SenditDistrict>();
+  for (const d of normalized) unique.set(d.id, d);
+  const matches = [...unique.values()];
+  if (matches.length === 1) {
+    return { kind: "SAFE_NORMALIZED_MATCH", district: matches[0]! };
+  }
+  if (matches.length > 1) {
+    const byName = matches.filter((d) => normalizeCityKey(d.name) === want);
+    if (byName.length === 1) {
+      return { kind: "SAFE_NORMALIZED_MATCH", district: byName[0]! };
+    }
+    if (byName.length > 1 && sameVilleGroup(byName)) {
+      return {
+        kind: "SAFE_NORMALIZED_MATCH",
+        district: pickPreferredDistrict(byName),
+      };
+    }
+    const ville = sameVilleGroup(matches);
+    if (ville) {
+      return {
+        kind: "SAFE_NORMALIZED_MATCH",
+        district: pickPreferredDistrict(matches),
+      };
+    }
+    return { kind: "AMBIGUOUS", candidates: matches };
+  }
+
+  // Live search was ambiguous but catalog had nothing better.
+  if (live.kind === "AMBIGUOUS") return live;
+  return { kind: "NOT_FOUND" };
+}
+
 export async function resolveSenditDistrictId(cityName: string): Promise<SenditDistrict> {
-  const result = await classifySenditCityMatch(cityName);
+  const result = await matchSenditCityFromCatalog(cityName);
   if (result.kind === "EXACT_MATCH" || result.kind === "SAFE_NORMALIZED_MATCH") {
     return result.district;
   }

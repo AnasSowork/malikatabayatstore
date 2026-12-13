@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TABLE `admin_users` MODIFY COLUMN `role` ENUM('ADMIN', 'CALLER', 'TRACKER') NOT NULL DEFAULT 'ADMIN';

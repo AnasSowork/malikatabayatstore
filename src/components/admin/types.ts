@@ -1,6 +1,6 @@
 import type { OrderLineItem } from "@/lib/bundle-offers";
 import type { ProductForClient } from "@/lib/product-serialize";
-import type { OrderStatus } from "@prisma/client";
+import type { CallOutcome, OrderStatus } from "@prisma/client";
 import type { SerializedMetaEventLog } from "@/lib/meta-event-log";
 import {
   createDefaultProductDetailContent,
@@ -23,6 +23,10 @@ export type OrderWithProduct = {
   status: OrderStatus;
   statusNote: string | null;
   statusUpdatedAt: string | null;
+  callOutcome?: CallOutcome;
+  calledAt?: string | null;
+  calledByEmail?: string | null;
+  callAttempts?: number;
   streetAddress: string | null;
   shippingComment: string | null;
   shippingDescription: string | null;

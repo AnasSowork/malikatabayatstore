@@ -27,11 +27,17 @@ export function AdminLoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
+      const body = (await res.json()) as { error?: string; role?: string };
       if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
         throw new Error(body.error || "Login failed");
       }
-      router.replace("/admin");
+      router.replace(
+        body.role === "caller"
+          ? "/admin/confirm"
+          : body.role === "tracker"
+            ? "/admin/tracking"
+            : "/admin",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
