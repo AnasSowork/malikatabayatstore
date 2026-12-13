@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/BrandLogo";
 import { MaterialIcon } from "@/components/MaterialIcon";
 import type { OrderWithProduct } from "@/components/admin/types";
-import { formatMad } from "@/lib/format-price";
 import { getLocalizedProductFields, type AppLocale } from "@/lib/product-i18n";
 import {
   CALL_FILTER_KEYS,
@@ -20,7 +19,6 @@ import {
   orderStatusTone,
   type OrderFilterKey,
 } from "@/lib/order-status";
-import { sumRevenue } from "@/lib/order-financial";
 import type { CallOutcome, OrderStatus } from "@prisma/client";
 
 const STATUS_FILTERS: OrderFilterKey[] = [
@@ -50,13 +48,18 @@ function productLabel(order: OrderWithProduct, locale: AppLocale): string {
   return `${fallback}${qty}${color}`;
 }
 
-function whatsappHref(phone: string): string | null {
-  const digits = phone.replace(/\D/g, "");
-  let intl = digits;
-  if (/^0[5-7]\d{8}$/.test(digits)) intl = `212${digits.slice(1)}`;
-  else if (/^212[5-7]\d{8}$/.test(digits)) intl = digits;
-  else return null;
-  return `https://wa.me/${intl}`;
+function startOfDay(d = new Date()) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function startOfMonth(d = new Date()) {
+  return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+}
+
+function statusEventAt(order: OrderWithProduct): Date {
+  return new Date(order.statusUpdatedAt || order.updatedAt || order.createdAt);
 }
 
 export function TrackingDashboard() {
@@ -106,14 +109,7 @@ export function TrackingDashboard() {
       if (!matchesOrderFilter(order, statusFilter)) return false;
       if (!matchesCallFilter(order, callFilter)) return false;
       if (!q) return true;
-      const hay = [
-        order.customerName,
-        order.phone,
-        order.city,
-        order.streetAddress ?? "",
-        order.shippingTrackingId ?? "",
-        productLabel(order, locale),
-      ]
+      const hay = [order.customerName, order.city, productLabel(order, locale)]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
@@ -132,6 +128,9 @@ export function TrackingDashboard() {
   }, [selected, selectedId]);
 
   const stats = useMemo(() => {
+    const today = startOfDay();
+    const month = startOfMonth();
+
     const total = orders.length;
     const pending = orders.filter((o) => o.status === "PENDING").length;
     const confirmed = orders.filter((o) => o.status === "CONFIRMED").length;
@@ -140,6 +139,7 @@ export function TrackingDashboard() {
     ).length;
     const delivered = orders.filter((o) => o.status === "DELIVERED").length;
     const cancelled = orders.filter((o) => o.status === "CANCELLED").length;
+    const returned = orders.filter((o) => o.status === "RETURNED").length;
     const callConfirmed = orders.filter((o) => (o.callOutcome ?? "NONE") === "CONFIRMED").length;
     const notCalled = orders.filter(
       (o) => o.status === "PENDING" && (o.callOutcome ?? "NONE") === "NONE",
@@ -150,7 +150,20 @@ export function TrackingDashboard() {
         isShippingReady(o) &&
         !isOrderShipped(o),
     ).length;
-    const revenue = sumRevenue(orders);
+
+    const deliveredToday = orders.filter(
+      (o) => o.status === "DELIVERED" && statusEventAt(o) >= today,
+    ).length;
+    const deliveredMonth = orders.filter(
+      (o) => o.status === "DELIVERED" && statusEventAt(o) >= month,
+    ).length;
+    const returnedToday = orders.filter(
+      (o) => o.status === "RETURNED" && statusEventAt(o) >= today,
+    ).length;
+    const returnedMonth = orders.filter(
+      (o) => o.status === "RETURNED" && statusEventAt(o) >= month,
+    ).length;
+
     return {
       total,
       pending,
@@ -158,10 +171,14 @@ export function TrackingDashboard() {
       shipped,
       delivered,
       cancelled,
+      returned,
       callConfirmed,
       notCalled,
       readyToShip,
-      revenue,
+      deliveredToday,
+      deliveredMonth,
+      returnedToday,
+      returnedMonth,
     };
   }, [orders]);
 
@@ -238,8 +255,6 @@ export function TrackingDashboard() {
     window.location.href = "/admin/login";
   }
 
-  const wa = selected ? whatsappHref(selected.phone) : null;
-
   return (
     <div className="trackingdesk">
       <aside className="trackingdesk-sidebar" aria-label={t("sidebarLabel")}>
@@ -254,24 +269,20 @@ export function TrackingDashboard() {
             <strong>{stats.total}</strong>
           </div>
           <div className="trackingdesk-stat">
-            <span>{t("statNotCalled")}</span>
-            <strong>{stats.notCalled}</strong>
+            <span>{t("statDeliveredToday")}</span>
+            <strong>{stats.deliveredToday}</strong>
           </div>
           <div className="trackingdesk-stat">
-            <span>{t("statCallConfirmed")}</span>
-            <strong>{stats.callConfirmed}</strong>
+            <span>{t("statReturnedToday")}</span>
+            <strong>{stats.returnedToday}</strong>
           </div>
           <div className="trackingdesk-stat">
-            <span>{t("statReadyToShip")}</span>
-            <strong>{stats.readyToShip}</strong>
+            <span>{t("statDeliveredMonth")}</span>
+            <strong>{stats.deliveredMonth}</strong>
           </div>
           <div className="trackingdesk-stat">
-            <span>{t("statShipped")}</span>
-            <strong>{stats.shipped}</strong>
-          </div>
-          <div className="trackingdesk-stat">
-            <span>{t("statDelivered")}</span>
-            <strong>{stats.delivered}</strong>
+            <span>{t("statReturnedMonth")}</span>
+            <strong>{stats.returnedMonth}</strong>
           </div>
         </div>
 
@@ -304,46 +315,59 @@ export function TrackingDashboard() {
           </div>
         </header>
 
-        <div className="orders-kpi-grid trackingdesk-kpis" aria-label={t("title")}>
-          <div className="orders-kpi-card">
-            <strong>{stats.total}</strong>
-            <span>{t("statTotal")}</span>
+        <div className="trackingdesk-kpi-stack">
+          <div className="orders-kpi-grid trackingdesk-kpis trackingdesk-kpis-overview" aria-label={t("kpiOverview")}>
+            <div className="orders-kpi-card">
+              <strong>{stats.total}</strong>
+              <span>{t("statTotal")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-pending-call">
+              <strong>{stats.notCalled}</strong>
+              <span>{t("statNotCalled")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-call">
+              <strong>{stats.callConfirmed}</strong>
+              <span>{t("statCallConfirmed")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-accent">
+              <strong>{stats.readyToShip}</strong>
+              <span>{t("statReadyToShip")}</span>
+            </div>
+            <div className="orders-kpi-card">
+              <strong>{stats.confirmed}</strong>
+              <span>{t("statConfirmed")}</span>
+            </div>
+            <div className="orders-kpi-card">
+              <strong>{stats.shipped}</strong>
+              <span>{t("statShipped")}</span>
+            </div>
+            <div className="orders-kpi-card">
+              <strong>{stats.cancelled}</strong>
+              <span>{t("statCancelled")}</span>
+            </div>
+            <div className="orders-kpi-card">
+              <strong>{filtered.length}</strong>
+              <span>{t("statShowing")}</span>
+            </div>
           </div>
-          <div className="orders-kpi-card">
-            <strong>{filtered.length}</strong>
-            <span>{t("statShowing")}</span>
-          </div>
-          <div className="orders-kpi-card orders-kpi-card-pending-call">
-            <strong>{stats.notCalled}</strong>
-            <span>{t("statNotCalled")}</span>
-          </div>
-          <div className="orders-kpi-card orders-kpi-card-call">
-            <strong>{stats.callConfirmed}</strong>
-            <span>{t("statCallConfirmed")}</span>
-          </div>
-          <div className="orders-kpi-card orders-kpi-card-accent">
-            <strong>{stats.readyToShip}</strong>
-            <span>{t("statReadyToShip")}</span>
-          </div>
-          <div className="orders-kpi-card">
-            <strong>{stats.confirmed}</strong>
-            <span>{t("statConfirmed")}</span>
-          </div>
-          <div className="orders-kpi-card">
-            <strong>{stats.shipped}</strong>
-            <span>{t("statShipped")}</span>
-          </div>
-          <div className="orders-kpi-card">
-            <strong>{stats.delivered}</strong>
-            <span>{t("statDelivered")}</span>
-          </div>
-          <div className="orders-kpi-card">
-            <strong>{stats.cancelled}</strong>
-            <span>{t("statCancelled")}</span>
-          </div>
-          <div className="orders-kpi-card">
-            <strong className="brand-gold-text">{formatMad(stats.revenue, locale)}</strong>
-            <span>{t("statRevenue")}</span>
+
+          <div className="orders-kpi-grid trackingdesk-kpis trackingdesk-kpis-outcomes" aria-label={t("kpiOutcomes")}>
+            <div className="orders-kpi-card orders-kpi-card-call">
+              <strong>{stats.deliveredToday}</strong>
+              <span>{t("statDeliveredToday")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-call">
+              <strong>{stats.deliveredMonth}</strong>
+              <span>{t("statDeliveredMonth")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-pending-call">
+              <strong>{stats.returnedToday}</strong>
+              <span>{t("statReturnedToday")}</span>
+            </div>
+            <div className="orders-kpi-card orders-kpi-card-pending-call">
+              <strong>{stats.returnedMonth}</strong>
+              <span>{t("statReturnedMonth")}</span>
+            </div>
           </div>
         </div>
 
@@ -403,11 +427,8 @@ export function TrackingDashboard() {
                     >
                       <div className="trackingdesk-card-top">
                         <strong>{order.customerName}</strong>
-                        <span>{formatMad(Number(order.totalPrice), locale)}</span>
+                        <span className="trackingdesk-card-city">{order.city}</span>
                       </div>
-                      <p className="trackingdesk-card-meta">
-                        {order.phone}, {order.city}
-                      </p>
                       <p className="trackingdesk-card-product">{productLabel(order, locale)}</p>
                       <div className="trackingdesk-card-badges">
                         <span className={`trackingdesk-badge ${orderStatusTone(order.status)}`}>
@@ -417,12 +438,6 @@ export function TrackingDashboard() {
                           {callLabel(order.callOutcome)}
                         </span>
                       </div>
-                      {order.shippingTrackingId ? (
-                        <p className="trackingdesk-tracking-id">
-                          <MaterialIcon name="local_shipping" className="!text-base" />
-                          {order.shippingTrackingId}
-                        </p>
-                      ) : null}
                     </button>
                   </li>
                 );
@@ -434,12 +449,7 @@ export function TrackingDashboard() {
                 <div className="trackingdesk-detail-head">
                   <div>
                     <h3>{selected.customerName}</h3>
-                    <p>
-                      {new Date(selected.createdAt).toLocaleString(locale, {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </p>
+                    <p>{selected.city}</p>
                   </div>
                   <div className="trackingdesk-card-badges">
                     <span className={`trackingdesk-badge ${orderStatusTone(selected.status)}`}>
@@ -453,57 +463,13 @@ export function TrackingDashboard() {
 
                 <dl className="trackingdesk-dl">
                   <div>
-                    <dt>{t("phone")}</dt>
-                    <dd>
-                      <a href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a>
-                      {wa ? (
-                        <a href={wa} target="_blank" rel="noreferrer" className="trackingdesk-wa">
-                          WhatsApp
-                        </a>
-                      ) : null}
-                    </dd>
-                  </div>
-                  <div>
                     <dt>{t("city")}</dt>
                     <dd>{selected.city}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("address")}</dt>
-                    <dd>{selected.streetAddress?.trim() || t("noAddress")}</dd>
                   </div>
                   <div>
                     <dt>{t("product")}</dt>
                     <dd>{productLabel(selected, locale)}</dd>
                   </div>
-                  <div>
-                    <dt>{t("amount")}</dt>
-                    <dd>{formatMad(Number(selected.totalPrice), locale)} ({t("cod")})</dd>
-                  </div>
-                  <div>
-                    <dt>{t("trackingId")}</dt>
-                    <dd>{selected.shippingTrackingId?.trim() || t("noTracking")}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("calledBy")}</dt>
-                    <dd>
-                      {selected.calledByEmail
-                        ? `${selected.calledByEmail}${
-                            selected.calledAt
-                              ? `, ${new Date(selected.calledAt).toLocaleString(locale, {
-                                  dateStyle: "short",
-                                  timeStyle: "short",
-                                })}`
-                              : ""
-                          }`
-                        : t("notCalledYet")}
-                    </dd>
-                  </div>
-                  {selected.statusNote ? (
-                    <div>
-                      <dt>{t("note")}</dt>
-                      <dd>{selected.statusNote}</dd>
-                    </div>
-                  ) : null}
                 </dl>
 
                 <p className="trackingdesk-hint">{t("viewOnlyHint")}</p>

@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStaffSession, isAdminAuthenticated } from "@/lib/auth";
 import { parseOrderInput } from "@/lib/order-admin";
-import { serializeOrder, serializeOrderForCaller } from "@/lib/order-serialize";
+import {
+  serializeOrder,
+  serializeOrderForCaller,
+  serializeOrderForTracker,
+} from "@/lib/order-serialize";
 import { readMetaBrowserId } from "@/lib/meta-browser-cookies-server";
 import { parseMarketingConsentFromBody } from "@/lib/consent";
 import { purchaseEventId } from "@/lib/meta-event-id";
@@ -63,7 +67,7 @@ export async function GET() {
         include: { product: true },
         orderBy: { createdAt: "desc" },
       });
-      return NextResponse.json(orders.map(serializeOrder));
+      return NextResponse.json(orders.map(serializeOrderForTracker));
     }
 
     const orders = await prisma.order.findMany({

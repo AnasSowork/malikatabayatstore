@@ -164,3 +164,44 @@ export function serializeOrderForCaller(
     product: full.product,
   };
 }
+
+/** Tracker payload: name, city, product + status only. No phone, address, price, or notes. */
+export function serializeOrderForTracker(
+  order: Parameters<typeof serializeOrder>[0],
+): Pick<
+  SerializedOrder,
+  | "id"
+  | "customerName"
+  | "city"
+  | "selectedColor"
+  | "quantity"
+  | "lineItems"
+  | "productId"
+  | "createdAt"
+  | "updatedAt"
+  | "status"
+  | "statusUpdatedAt"
+  | "callOutcome"
+  | "product"
+> & { totalPrice: "0"; phone: ""; streetAddress: null } {
+  const full = serializeOrder(order);
+  return {
+    id: full.id,
+    customerName: full.customerName,
+    city: full.city,
+    selectedColor: full.selectedColor,
+    quantity: full.quantity,
+    lineItems: full.lineItems,
+    productId: full.productId,
+    createdAt: full.createdAt,
+    updatedAt: full.updatedAt,
+    status: full.status,
+    statusUpdatedAt: full.statusUpdatedAt,
+    callOutcome: full.callOutcome,
+    product: full.product,
+    // Placeholders so shared client types stay compatible without leaking data.
+    totalPrice: "0",
+    phone: "",
+    streetAddress: null,
+  };
+}
