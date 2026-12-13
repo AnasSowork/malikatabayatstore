@@ -206,6 +206,33 @@ try {
   console.warn("[deploy-db] The build will continue. Run migrations manually if needed.");
   console.warn("[deploy-db] Error:", errorText);
   printMigrationRecoveryHelp(errorText);
+
+  // Hostinger DBs often already have columns from runtime repairs while
+  // `_prisma_migrations` lags. Mark duplicate-column failures as applied and retry.
+  const failedName =
+    errorText.match(/Migration name:\s*([0-9A-Za-z_]+)/)?.[1] ||
+    errorText.match(/`(\d+_[^`]+)` migration started/)?.[1];
+  if (
+    failedName &&
+    (/Duplicate column/i.test(errorText) ||
+      /1060/.test(errorText) ||
+      /already exists/i.test(errorText))
+  ) {
+    try {
+      console.warn(
+        `[deploy-db] Marking already-applied migration as resolved: ${failedName}`,
+      );
+      sh(`npx prisma migrate resolve --applied ${failedName}`);
+      sh("npx prisma migrate deploy");
+      migrateOk = true;
+      console.log("[deploy-db] Migrations recovered after resolve --applied.");
+    } catch (recoverErr) {
+      console.warn(
+        "[deploy-db] Migration recovery failed:",
+        String(recoverErr?.message || recoverErr || ""),
+      );
+    }
+  }
 }
 
 if (process.env.SKIP_SEED === "1" || process.env.SKIP_SEED === "true") {

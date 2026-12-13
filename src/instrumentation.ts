@@ -8,11 +8,13 @@ export async function register() {
   const { prisma } = await import("@/lib/prisma");
   const { ensureOrderProductSnapshot, ensureProductDeliveryFeeColumn, ensureProductHiddenColumn } =
     await import("@/lib/ensure-product-schema");
+  const { ensureStaffSchema } = await import("@/lib/ensure-staff-schema");
 
   try {
     await ensureProductDeliveryFeeColumn(prisma);
     await ensureProductHiddenColumn(prisma);
     await ensureOrderProductSnapshot(prisma);
+    await ensureStaffSchema(prisma);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.log(

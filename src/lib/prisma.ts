@@ -4,6 +4,7 @@ import {
   ensureProductDeliveryFeeColumn,
   ensureProductHiddenColumn,
 } from "@/lib/ensure-product-schema";
+import { ensureStaffSchema } from "@/lib/ensure-staff-schema";
 
 export type AppPrismaClient = ReturnType<typeof createPrismaClient>;
 
@@ -108,6 +109,7 @@ function createPrismaClient() {
           await ensureProductDeliveryFeeColumn(base);
           await ensureProductHiddenColumn(base);
           await ensureOrderProductSnapshot(base);
+          await ensureStaffSchema(base);
           return query(args);
         },
       },

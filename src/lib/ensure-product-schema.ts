@@ -40,7 +40,10 @@ export async function productDeliveryFeeColumnExists(client: SqlClient): Promise
 }
 
 async function applyDeliveryFeeColumn(client: SqlClient) {
-  if (await productDeliveryFeeColumnExists(client)) return;
+  if (await productDeliveryFeeColumnExists(client)) {
+    await rememberSchemaMigration(client, "20261112010000_product_delivery_fee");
+    return;
+  }
 
   try {
     await client.$executeRawUnsafe(
@@ -49,6 +52,7 @@ async function applyDeliveryFeeColumn(client: SqlClient) {
   } catch (error) {
     if (!isBenignSql(error, /duplicate column|already exists|1060/i)) throw error;
   }
+  await rememberSchemaMigration(client, "20261112010000_product_delivery_fee");
 }
 
 let hiddenPending: Promise<void> | null = null;
